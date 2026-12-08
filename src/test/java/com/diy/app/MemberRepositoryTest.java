@@ -1,28 +1,33 @@
 package com.diy.app;
 
-import org.junit.jupiter.api.AfterEach;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 import static com.diy.common.ConnectionConst.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MemberRepositoryTest {
 
-    private final MemberRepository memberRepository = new MemberRepository();
-    private Connection connection = null;
+    private final DataSource dataSource = new DriverManagerDataSource(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
+    private final MemberRepository memberRepository = new MemberRepository(dataSource);
 
     @BeforeEach
-    public void setUp() throws SQLException {
-        connection = DriverManager.getConnection(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
-    }
-
-    @AfterEach
-    public void tearDown() throws SQLException {
-        connection.close();
+    @DisplayName("테이블 초기화")
+    public void beforeEach() throws SQLException {
+        String runScript = "RUNSCRIPT FROM 'classpath:schema.sql'";
+        try (
+                Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(runScript);
+        ) {
+            preparedStatement.execute();
+        }
     }
 
     @Test
@@ -31,9 +36,9 @@ public class MemberRepositoryTest {
         //given
         Member member = new Member("MemberA", 10000);
         //when
-        memberRepository.save(connection, member);
+        memberRepository.save(member);
         //then
-        Member findMember = memberRepository.findById(connection, member.getMemberId());
+        Member findMember = memberRepository.findById(member.getMemberId());
         assertNotNull(findMember);
         assertEquals(member.getMemberId(), findMember.getMemberId());
         assertEquals(member.getMoney(), findMember.getMoney());
@@ -44,9 +49,9 @@ public class MemberRepositoryTest {
     public void findById() throws SQLException {
         //given
         Member member = new Member("MemberA", 10000);
-        memberRepository.save(connection, member);
+        memberRepository.save(member);
         //when
-        Member findMember = memberRepository.findById(connection, member.getMemberId());
+        Member findMember = memberRepository.findById(member.getMemberId());
         //then
         assertNotNull(findMember);
         assertEquals(member.getMemberId(), findMember.getMemberId());
@@ -58,9 +63,9 @@ public class MemberRepositoryTest {
     public void findById_notFound() throws SQLException {
         //given
         Member member = new Member("MemberA", 10000);
-        memberRepository.save(connection, member);
+        memberRepository.save(member);
         //when
-        Member findMember = memberRepository.findById(connection, "MemberB");
+        Member findMember = memberRepository.findById("MemberB");
         //then
         assertNull(findMember);
     }
@@ -70,11 +75,11 @@ public class MemberRepositoryTest {
     public void update() throws SQLException {
         //given
         Member member = new Member("MemberA", 10000);
-        memberRepository.save(connection, member);
+        memberRepository.save(member);
         //when
-        memberRepository.update(connection, member.getMemberId(), 20000);
+        memberRepository.update(member.getMemberId(), 20000);
         //then
-        Member findMember = memberRepository.findById(connection, member.getMemberId());
+        Member findMember = memberRepository.findById(member.getMemberId());
         assertNotNull(findMember);
         assertEquals(20000, findMember.getMoney());
     }
@@ -84,10 +89,10 @@ public class MemberRepositoryTest {
     public void delete() throws SQLException {
         //given
         Member member = new Member("MemberA", 10000);
-        memberRepository.save(connection, member);
+        memberRepository.save(member);
         //when
-        memberRepository.delete(connection, member.getMemberId());
+        memberRepository.delete(member.getMemberId());
         //then
-        assertNull(memberRepository.findById(connection, member.getMemberId()));
+        assertNull(memberRepository.findById(member.getMemberId()));
     }
 }

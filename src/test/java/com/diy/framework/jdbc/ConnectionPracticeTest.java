@@ -1,19 +1,27 @@
 package com.diy.framework.jdbc;
 
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import static com.diy.common.ConnectionConst.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ConnectionPracticeTest {
+
+    DataSource dataSource = new DriverManagerDataSource(JDBC_URL_INIT, JDBC_USER_NAME, JDBC_PASSWORD);
+
     @Test
     @DisplayName("커넥션을 얻고 회원 저장하고 조회하고 자원을 정리한다")
     void insertAndFind() throws SQLException {
-        Connection connection = DriverManager.getConnection(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
+        Connection connection = dataSource.getConnection();
         String insertSql = "INSERT INTO member(member_id,money) VALUES (?,?)";
         String selectSql = "SELECT * FROM member WHERE member_id = ?";
         PreparedStatement insertStatement = null;
