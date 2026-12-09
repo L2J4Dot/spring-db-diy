@@ -1,5 +1,6 @@
 package com.diy.app;
 
+import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MemberRepositoryTest {
 
     private final DataSource dataSource = new DriverManagerDataSource(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
-    private final MemberRepository memberRepository = new MemberRepository(dataSource);
+    private final DataSource connectionPool = new ConnectionPool(dataSource, 10, 30000);
+    private final MemberRepository memberRepository = new MemberRepository(connectionPool);
 
     @BeforeEach
     @DisplayName("테이블 초기화")
